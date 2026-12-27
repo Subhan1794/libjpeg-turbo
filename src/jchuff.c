@@ -182,7 +182,12 @@ start_pass_huff(j_compress_ptr cinfo, boolean gather_statistics)
       memset(entropy->ac_count_ptrs[actbl], 0, 257 * sizeof(long));
 #endif
     } else {
-      /* Compute derived values for Huffman tables */
+      /* Check for invalid table indexes before indexing derived_tbls[] */ 
+        if (dctbl < 0 || dctbl >= NUM_HUFF_TBLS) 
+              ERREXIT1(cinfo, JERR_NO_HUFF_TABLE, dctbl); 
+        if (actbl < 0 || actbl >= NUM_HUFF_TBLS) 
+              ERREXIT1(cinfo, JERR_NO_HUFF_TABLE, actbl); 
+        /* Compute derived values for Huffman tables */
       /* We may do this more than once for a table, but it's not expensive */
       jpeg_make_c_derived_tbl(cinfo, TRUE, dctbl,
                               &entropy->dc_derived_tbls[dctbl]);
