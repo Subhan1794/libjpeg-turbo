@@ -736,6 +736,12 @@ jinit_c_master_control(j_compress_ptr cinfo, boolean transcode_only)
   if (cinfo->scan_info != NULL) {
 #ifdef NEED_SCAN_SCRIPT
     validate_script(cinfo);
+    /* jpeg_write_coefficients() cannot transcode to lossless mode, but
+     * its check of the lossless flag happens before validate_script()
+     * sets that flag from the scan script, so reject the combination
+     * here, once the script has been examined. */
+    if (transcode_only && cinfo->master->lossless)
+      ERREXIT(cinfo, JERR_NOTIMPL);
 #else
     ERREXIT(cinfo, JERR_NOT_COMPILED);
 #endif
@@ -757,6 +763,13 @@ jinit_c_master_control(j_compress_ptr cinfo, boolean transcode_only)
     cinfo->raw_data_in = FALSE;
     cinfo->smoothing_factor = 0;
     jpeg_default_colorspace(cinfo);
+    /* jpeg_default_colorspace() may have reduced num_components (for
+     * example, when the input is grayscale but the application asked
+     * for RGB output), which can leave the scan script referring to
+     * components that no longer exist.  Validate the script again
+     * against the final component count. */
+    if (cinfo->scan_info != NULL)
+      validate_script(cinfo);
     for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
          ci++, compptr++)
       compptr->h_samp_factor = compptr->v_samp_factor = 1;
