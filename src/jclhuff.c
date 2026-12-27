@@ -171,6 +171,8 @@ start_pass_lhuff(j_compress_ptr cinfo, boolean gather_statistics)
     } else {
       /* Compute derived values for Huffman tables */
       /* We may do this more than once for a table, but it's not expensive */
+      if (dctbl < 0 || dctbl >= NUM_HUFF_TBLS) 
+          ERREXIT1(cinfo, JERR_NO_HUFF_TABLE, dctbl); 
       jpeg_make_c_derived_tbl(cinfo, TRUE, dctbl,
                               &entropy->derived_tbls[dctbl]);
     }
