@@ -252,6 +252,8 @@ start_pass_phuff(j_compress_ptr cinfo, boolean gather_statistics)
     } else {
       /* Compute derived values for Huffman table */
       /* We may do this more than once for a table, but it's not expensive */
+      if (tbl < 0 || tbl >= NUM_HUFF_TBLS) 
+          ERREXIT1(cinfo, JERR_NO_HUFF_TABLE, tbl); 
       jpeg_make_c_derived_tbl(cinfo, is_DC_band, tbl,
                               &entropy->derived_tbls[tbl]);
     }
